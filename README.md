@@ -15,6 +15,12 @@ Works **100% offline** out of the box with a deterministic heuristic extractor, 
 |---|---|
 | ![DocParse demo UI](docs/screenshots/demo-ui.png) | ![DocParse Swagger UI](docs/screenshots/swagger.png) |
 
+<p align="center">
+  <img src="docs/screenshots/excel-export.png" alt="DocParse generated Excel workbook with Summary and Line Items sheets" width="92%" />
+  <br />
+  <sub>Generated <code>.xlsx</code> export from <code>samples/sample_invoice.pdf</code> (<code>Summary</code> &amp; <code>Line Items</code> sheets)</sub>
+</p>
+
 ## Architecture
 
 ```mermaid
