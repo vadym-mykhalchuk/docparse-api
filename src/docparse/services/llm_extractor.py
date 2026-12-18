@@ -84,7 +84,9 @@ def extract_with_llm(
     url = f"{settings.llm_base_url}/chat/completions"
 
     if client is not None:
-        response = client.post(url, json=body, headers=headers, timeout=settings.llm_timeout_seconds)
+        response = client.post(
+            url, json=body, headers=headers, timeout=settings.llm_timeout_seconds
+        )
     else:
         with httpx.Client() as owned_client:
             response = owned_client.post(

@@ -119,7 +119,17 @@ def export_csv_bytes(doc: DocumentResponse) -> bytes:
 
     if payload.document_type == ResolvedDocumentType.INVOICE and payload.invoice:
         inv = payload.invoice
-        writer.writerow(["invoice_number", "vendor", "currency", "description", "quantity", "unit_price", "amount"])
+        writer.writerow(
+            [
+                "invoice_number",
+                "vendor",
+                "currency",
+                "description",
+                "quantity",
+                "unit_price",
+                "amount",
+            ]
+        )
         if inv.line_items:
             for item in inv.line_items:
                 writer.writerow(

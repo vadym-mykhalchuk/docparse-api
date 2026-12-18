@@ -29,7 +29,9 @@ _INVOICE_HINTS = (
 )
 _EMAIL_RE = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
 _PHONE_RE = re.compile(r"(?<!\d)(\+?\d[\d\s().-]{7,18}\d)(?!\d)")
-_AMOUNT_TOKEN_RE = re.compile(r"([$€£₴])?\s*(\d{1,3}(?:[,\s]\d{3})*(?:[.,]\d{2})|\d+(?:[.,]\d{2})?)")
+_AMOUNT_TOKEN_RE = re.compile(
+    r"([$€£₴])?\s*(\d{1,3}(?:[.,\s]\d{3})*(?:[.,]\d{2})|\d+(?:[.,]\d{2})?)"
+)
 
 _INVOICE_NUM_RE = re.compile(
     r"(?:invoice\s*(?:no\.?|#|number)|рахунок\s*№?)\s*[:#]?\s*([A-Z0-9][A-Z0-9\-/]{2,})",
@@ -48,8 +50,14 @@ _CUSTOMER_RE = re.compile(
     r"(?:bill\s*to|customer|client|покупець|замовник)\s*:\s*(.+)",
     re.IGNORECASE,
 )
-_SUBTOTAL_RE = re.compile(r"^\s*(?:subtotal|sub-total|разом\s*без\s*пдв)\s*[:\-]?\s*(.+)$", re.IGNORECASE | re.MULTILINE)
-_TAX_RE = re.compile(r"^\s*(?:tax|vat|пдв)(?:\s*\([^)]*\))?\s*[:\-]?\s*(.+)$", re.IGNORECASE | re.MULTILINE)
+_SUBTOTAL_RE = re.compile(
+    r"^\s*(?:subtotal|sub-total|разом\s*без\s*пдв)\s*[:\-]?\s*(.+)$",
+    re.IGNORECASE | re.MULTILINE,
+)
+_TAX_RE = re.compile(
+    r"^\s*(?:tax|vat|пдв)(?:\s*\([^)]*\))?\s*[:\-]?\s*(.+)$",
+    re.IGNORECASE | re.MULTILINE,
+)
 _TOTAL_RE = re.compile(
     r"^\s*(?:total\s*due|grand\s*total|amount\s*due|total|всього|до\s*сплати)\s*[:\-]?\s*(.+)$",
     re.IGNORECASE | re.MULTILINE,
@@ -151,7 +159,7 @@ def _extract_invoice(text: str) -> ExtractionPayload:
     line_items: list[LineItem] = []
     for raw_line in text.splitlines():
         line = raw_line.strip()
-        if not line or line.lower().startswith(("item ", "description", "опис")):
+        if not line or line.lower().startswith(("item |", "description |", "опис |")):
             continue
         match = _PIPE_ITEM_RE.match(line) or _X_ITEM_RE.match(line)
         if not match:
@@ -173,9 +181,12 @@ def _extract_invoice(text: str) -> ExtractionPayload:
     if total is None and line_items:
         computed = sum((item.amount for item in line_items), Decimal("0.00"))
         total = computed + (tax or Decimal("0.00"))
-        warnings.append("Total was derived from line items because no explicit total row was matched.")
+        warnings.append(
+            "Total was derived from line items because no explicit total row was matched."
+        )
     elif total is not None and line_items:
-        expected = sum((item.amount for item in line_items), Decimal("0.00")) + (tax or Decimal("0.00"))
+        line_sum = sum((item.amount for item in line_items), Decimal("0.00"))
+        expected = line_sum + (tax or Decimal("0.00"))
         if abs(expected - total) > Decimal("0.05"):
             warnings.append(
                 f"Sum of line items + tax ({expected}) does not match parsed total ({total})."

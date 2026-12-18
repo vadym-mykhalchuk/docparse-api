@@ -97,7 +97,8 @@ class DocumentPipeline:
                     update={
                         "strategy": ExtractionStrategy.LLM_FALLBACK_HEURISTIC,
                         "warnings": [
-                            f"LLM extraction failed ({type(exc).__name__}); used heuristic fallback.",
+                            f"LLM extraction failed ({type(exc).__name__}); "
+                            "used heuristic fallback.",
                             *fallback.warnings,
                         ],
                     }
